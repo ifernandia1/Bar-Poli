@@ -8,19 +8,24 @@ string? direccion = null;
 string respuestaDomicilio = "";
 int opcion = 0;
 
+List<string> historialDePedidos = new List<string>();
 
 do
 {
+    string nombreProducto = "";
     bool extraLechugaEns = false;
     bool extraTomateEns = false;
     bool extraFrutosEns = false;
     double precioExtras = 0;
+    double precioPedido = 0;
+    double precioDomicilio = 0;
     bool extraLechugaHamb = false;
     bool extraCarne = false;
     bool tripleCarne = false;
     bool extraQueso = false;
     bool extraBacon = false;
     bool extraBacQue = false;
+
 
     Console.WriteLine("");
     Console.WriteLine("--------------------");
@@ -29,7 +34,8 @@ do
     Console.WriteLine("");
     Console.WriteLine("Opción 1: Pedir");
     Console.WriteLine("Opción 2: Consultar Caja");
-    Console.WriteLine("Opción 3: Salir");
+    Console.WriteLine("Opción 3: Mostrar historial");
+    Console.WriteLine("Opción 4: Salir");
     Console.Write("Elige una opción: ");
     opcion = int.Parse(Console.ReadLine()!);
     Console.WriteLine("");
@@ -78,7 +84,8 @@ do
         {
             // Caso de los bocatas
             case 1:
-                recaudacion += 7.50;
+            nombreProducto = "bocata";
+                precioPedido = 7.50;
 
                 // extras de los bocatas
 
@@ -144,7 +151,8 @@ do
                 break;
             // caso de las hamburguesas
             case 2:
-                recaudacion += 10;
+                nombreProducto = "hamburguesa";
+                precioPedido = 10;
 
                 //extras de las hamburguesas
                 do
@@ -208,7 +216,8 @@ do
             case 3:
 
                 //extras de las ensaladas
-                recaudacion += 9.50;
+                nombreProducto = "ensalada";
+                precioPedido = 9.50;
 
                 do
                 {
@@ -283,7 +292,7 @@ do
         bool aDomicilio = respuestaDomicilio[0] == 's';
         if (aDomicilio)
         {
-            recaudacion += 3;
+            precioDomicilio = 3;
             Console.Write("Escribe tu direccion: ");
             direccion = (Console.ReadLine()!);
             pedidosTotales += 1;
@@ -293,15 +302,27 @@ do
             pedidosTotales += 1;
         }
 
-        double preciototal = recaudacion + precioExtras;
+        double preciototal = precioPedido + precioExtras + precioDomicilio;
+        recaudacion += preciototal;
+
+        historialDePedidos.Add ($"{nombreCliente} - {nombreProducto} - {preciototal:F2} €");
+
+        if (preciototal > pedidoMasCaro)
+        {
+            pedidoMasCaro = preciototal;
+            nombrePedidoMasCaro = nombreCliente;
+        }
+
         Console.WriteLine("");
         Console.WriteLine("========================");
-        Console.WriteLine("     TOTAL SESIÓN");
+        Console.WriteLine("     TOTAL DEL PEDIDO   ");
         Console.WriteLine("========================");
         Console.WriteLine("");
-        Console.WriteLine($"Precio ensalada: {recaudacion}");
-        Console.WriteLine($"Precio extras: {precioExtras}");
-        Console.WriteLine($"Precio total: {preciototal}");
+        Console.WriteLine($"Cliente: {nombreCliente}");
+        Console.WriteLine($"Precio producto: {precioPedido:F2} €");
+        Console.WriteLine($"Precio extras: {precioExtras:F2} €");
+        Console.WriteLine($"Precio Domicilio: {precioDomicilio:F2} €");
+        Console.WriteLine($"Precio total: {preciototal:F2} €");
     }
     else if (opcion == 2)
     {
@@ -320,11 +341,17 @@ do
             Console.WriteLine($"pedidos totales: {pedidosTotales}");
             Console.WriteLine($"Recaudación: {recaudacion:F2}");
             Console.WriteLine($"Media dinero: {mediaDinero:F2}");
+            Console.WriteLine($"Pedido más caro: {pedidoMasCaro:F2}");
+            Console.WriteLine($"Cliente del pedido más caro: {nombrePedidoMasCaro:F2}");
         }
         Console.WriteLine("");
 
 
     }
-} while (opcion != 3);
+    else if (opcion == 3)
+    {
+        
+    }
+} while (opcion != 4);
 
 Console.WriteLine("");

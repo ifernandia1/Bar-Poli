@@ -12,6 +12,14 @@ string direccion = "";
 string[] productos = { "Bocata", "Hamburguesa", "Ensalada" };
 double[] precios = { 7.50, 10.00, 9.50 };
 
+//Matriz del stock
+int[,] stock =
+{
+    {30,0,30},
+    {20,0,20},
+    {15,0,15}
+};
+
 // Lista para hacer el historial de pedidos, guardar los nombres de los clientes y los extras
 List<string> historialDePedidos = new List<string>();
 List<string> clientes = new List<string>();
@@ -51,14 +59,18 @@ do
 
     if (opcion == 1)
     {
-
+        if (stock[0,2] == 0 && stock [1,2] == 0 && stock[2,2] == 0)
+        {
+            Console.WriteLine("Todos los productos están agotados.");
+            continue;
+        }
         List<string> extrasElegidos = new List<string>();
 
         // Pedir nombre al cliente
 
         string nombreCliente = PedirNombre();
 
-        
+
         //Opciones de pedido 
         int opcionPedido = 0;
         Console.WriteLine("======================================");
@@ -76,7 +88,12 @@ do
             opcionPedido = int.Parse(Console.ReadLine()!);
             Console.WriteLine("");
 
-        } while (opcionPedido < 1 || opcionPedido > 3);
+            if (opcionPedido >= 1 && opcionPedido <= 3)
+                if (stock[opcionPedido -1, 2] == 0)
+                {
+                    Console.WriteLine("Este producto está agotado.");
+                }
+        } while (opcionPedido < 1 || opcionPedido > 3 || stock[opcionPedido -1, 2] == 0);
 
         switch (opcionPedido)
         {
@@ -111,16 +128,23 @@ do
         {
             direccion = PedirDireccion();
             precioDomicilio = 3;
-            pedidosTotales += 1;
         }
         else
         {
             precioDomicilio = 0;
             direccion = "";
-            pedidosTotales += 1;
         }
 
         double preciototal = CalcularTotal(precioPedido, precioExtras, precioDomicilio);
+        TotalPedido(nombreCliente, precioPedido, precioExtras, precioDomicilio, preciototal);
+
+        double dineroEntregado = CobrarPedido(preciototal);
+        double cambio = dineroEntregado - preciototal;
+
+        //actualizar el stock
+        ActualizarStock(stock, opcionPedido);
+
+        pedidosTotales += 1;
         recaudacion += preciototal;
         importes.Add(preciototal);
         clientes.Add(nombreCliente);
@@ -138,15 +162,14 @@ do
             pedidoMasCaro = preciototal;
             nombrePedidoMasCaro = nombreCliente;
         }
-
-        TotalPedido(nombreCliente, precioPedido, precioExtras, precioDomicilio, preciototal);
+        ticketdelpedido(nombreCliente, precioPedido, precioExtras, precioDomicilio, preciototal, dineroEntregado, cambio);
 
     }
     #region opcion2
     else if (opcion == 2)
     {
         MostrarCaja(pedidosTotales, recaudacion, pedidoMasBarato, pedidoMasCaro, nombrePedidoMasBarato, nombrePedidoMasCaro);
-    #endregion
+        #endregion
     }
     #region opcion3
     else if (opcion == 3)
@@ -160,7 +183,11 @@ do
         BuscarPedidoPorCliente(clientes, importes);
     }
     #endregion
-} while (opcion != 5);
+    else if (opcion == 5)
+    {
+        MostrarStock(stock, productos);
+    }
+} while (opcion != 0);
 
 Console.WriteLine("");
 
@@ -201,7 +228,8 @@ static void MostrarMenu()
     Console.WriteLine("Opción 2: Consultar Caja");
     Console.WriteLine("Opción 3: Mostrar historial");
     Console.WriteLine("Opción 4: Mostrar pedidos por cliente");
-    Console.WriteLine("Opción 5: Salir");
+    Console.WriteLine("Opción 5: Consultar Stock");
+    Console.WriteLine("Opción 0: Salir");
 }
 #endregion
 #region PedirNombre
@@ -211,7 +239,7 @@ static string PedirNombre()
 
     do
     {
-        Console.WriteLine("Introduce tu nombre: ");
+        Console.Write("Introduce tu nombre: ");
         nombreCliente = Console.ReadLine()!;
 
         if (nombreCliente.Trim() == "")
@@ -256,7 +284,7 @@ static void MostrarCaja(int pedidosTotales, double recaudacion, double pedidoMas
     else
     {
         double mediaDinero = recaudacion / pedidosTotales;
-        Console.WriteLine($"pedidos totales: {pedidosTotales}");
+        Console.WriteLine($"Pedidos totales: {pedidosTotales}");
         Console.WriteLine($"Recaudación: {recaudacion:F2}");
         Console.WriteLine($"Media dinero: {mediaDinero:F2}");
         Console.WriteLine($"Pedido más caro: {pedidoMasCaro:F2}");
@@ -362,5 +390,87 @@ static double ElegirExtras(Dictionary<string, double> extras, List<string> extra
         }
     } while (opcionExtra != "0");
     return precioExtras;
+}
+#endregion
+
+#region CobrarPedido
+static double CobrarPedido(double preciototal)
+{
+    double dineroEntregado;
+
+    do
+    {
+        Console.Write("Introduce el dinero entregado: ");
+        dineroEntregado = double.Parse(Console.ReadLine()!);
+
+        if (dineroEntregado < preciototal)
+        {
+            Console.WriteLine("Dinero insuficiente");
+        }
+    } while (dineroEntregado < preciototal);
+
+    double cambio = dineroEntregado - preciototal;
+
+    Console.WriteLine($"Dinero entregado: {dineroEntregado:F2} €");
+    Console.WriteLine($"Cambio: {cambio:F2} €");
+
+    return dineroEntregado;
+}
+#endregion
+
+#region Actualizarelstock
+
+static void ActualizarStock(int[,] stock, int opcionPedido)
+{
+    stock[opcionPedido - 1, 1]++;
+    stock[opcionPedido - 1, 2]--;
+}
+#endregion
+
+#region MostrarStock
+
+static void MostrarStock(int[,] stock, string[] productos)
+{
+    Console.WriteLine("=========================");
+    Console.WriteLine("    Control de Stock    ");
+    Console.WriteLine("=========================");
+
+    for (int i = 0; i < productos.Length; i++)
+    {
+        Console.WriteLine(productos[i]);
+        Console.WriteLine($"Stock inicial:  {stock[i, 0]}");
+        Console.WriteLine($"Vendidos: {stock[i, 1]}");
+        Console.WriteLine($"Disponibles: {stock[i, 2]}");
+
+        if (stock[i, 2] == 0)
+        {
+            Console.WriteLine("No queda stock");
+
+        }
+        else if (stock[i, 2] < 5)
+        {
+            Console.WriteLine("Queda poco stock");
+        }
+        Console.WriteLine("----------------------");
+    }
+}
+#endregion
+
+#region ticketdelpedido
+
+static void ticketdelpedido(string nombreCliente, double precioPedido, double precioExtras, double precioDomicilio, double preciototal, double dineroEntregado, double cambio)
+{
+    Console.WriteLine("");
+    Console.WriteLine("========================");
+    Console.WriteLine("     TOTAL DEL PEDIDO   ");
+    Console.WriteLine("========================");
+    Console.WriteLine("");
+    Console.WriteLine($"Cliente: {nombreCliente}");
+    Console.WriteLine($"Precio producto: {precioPedido:F2} €");
+    Console.WriteLine($"Precio extras: {precioExtras:F2} €");
+    Console.WriteLine($"Precio Domicilio: {precioDomicilio:F2} €");
+    Console.WriteLine($"Precio total: {preciototal:F2} €");
+    Console.WriteLine($"Dinero entregado: {dineroEntregado:F2} €");
+    Console.WriteLine($"Cambio: {cambio:F2} €");
 }
 #endregion

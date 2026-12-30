@@ -1,5 +1,3 @@
-using System.Net.NetworkInformation;
-
 int opcion = 0;
 
 //Arrays paralelos con los nombres de los productos y los precios
@@ -588,20 +586,6 @@ static void RegistrarPedido(string[] productos, double[] precios, int[,] stock, 
     //Opciones de pedido 
     int opcionPedido = ElegirProducto(productos, precios, stock, nombreCliente) +1;
 
-    do
-    {
-
-        Console.Write($"Hola {nombreCliente} que desea pedir: ");
-        opcionPedido = int.Parse(Console.ReadLine()!);
-        Console.WriteLine("");
-
-        if (opcionPedido >= 1 && opcionPedido <= 3)
-            if (stock[opcionPedido - 1, 2] == 0)
-            {
-                Console.WriteLine("Este producto está agotado.");
-            }
-    } while (opcionPedido < 1 || opcionPedido > 3 || stock[opcionPedido - 1, 2] == 0);
-
     switch (opcionPedido)
     {
         // Caso de los bocatas
@@ -635,11 +619,6 @@ static void RegistrarPedido(string[] productos, double[] precios, int[,] stock, 
     {
         direccion = PedirDireccion();
         precioDomicilio = 3;
-    }
-    else
-    {
-        precioDomicilio = 0;
-        direccion = "";
     }
 
     double preciototal = CalcularTotal(precioPedido, precioExtras, precioDomicilio);
@@ -682,7 +661,7 @@ static int ElegirProducto(string[] productos, double[] precios, int[,] stock, st
 
     do
     {
-        opcionPedido = LeerOpcion($"Hola {nombreCliente}, que desea pedir?:", 1, productos.Length);
+        opcionPedido = LeerOpcion($"Hola {nombreCliente}, que desea pedir?: ", 1, productos.Length);
 
         if (stock[opcionPedido - 1, 2] == 0)
         {
